@@ -37,6 +37,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
+          # v5 caches the package manager by default, which needs pnpm before
+          # pnpm/action-setup has installed it.
+          package-manager-cache: false
       - uses: pnpm/action-setup@v4
         with:
           version: 12.26.0
