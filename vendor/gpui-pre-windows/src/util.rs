@@ -143,6 +143,23 @@ pub(crate) fn configure_dwm_dark_mode(hwnd: HWND, appearance: WindowAppearance) 
     }
 }
 
+/// Argus fork: keeps the frame of every window square. Windows 11 rounds the
+/// corners of a window by default, which no longer matches the squared
+/// interface; asking DWM not to round also covers windows the application
+/// never configures itself.
+pub(crate) fn configure_square_corners(hwnd: HWND) {
+    let square = DWMWCP_DONOTROUND;
+    unsafe {
+        DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_WINDOW_CORNER_PREFERENCE,
+            &square as *const _ as _,
+            std::mem::size_of_val(&square) as u32,
+        )
+        .log_err();
+    }
+}
+
 #[inline]
 pub(crate) fn logical_point(x: f32, y: f32, scale_factor: f32) -> Point<Pixels> {
     Point {

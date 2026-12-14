@@ -16,6 +16,7 @@ use std::{
     fmt::{self, Display},
     hash::Hash,
     ops::{Add, Div, Mul, MulAssign, Neg, Sub},
+    sync::atomic::{AtomicBool, Ordering},
 };
 use taffy::prelude::{TaffyGridLine, TaffyGridSpan};
 
@@ -2522,6 +2523,9 @@ impl Corners<Pixels> {
     /// ```
     #[must_use]
     pub fn scale(&self, factor: f32) -> Corners<ScaledPixels> {
+        if square_corners() {
+            return Corners::default();
+        }
         Corners {
             top_left: self.top_left.scale(factor),
             top_right: self.top_right.scale(factor),
@@ -2542,6 +2546,22 @@ impl Corners<Pixels> {
             .max(self.bottom_right)
             .max(self.bottom_left)
     }
+}
+
+/// Argus fork: square corners. While this is set, every corner radius that
+/// reaches the scene is zero, so the whole interface draws with square corners
+/// without touching the radii the upstream source declares.
+static SQUARE_CORNERS: AtomicBool = AtomicBool::new(false);
+
+/// Argus fork: turns square corners on or off for all scaled corner radii.
+pub fn set_square_corners(square: bool) {
+    SQUARE_CORNERS.store(square, Ordering::Relaxed);
+}
+
+/// Argus fork: whether corner radii are zeroed.
+#[must_use]
+pub fn square_corners() -> bool {
+    SQUARE_CORNERS.load(Ordering::Relaxed)
 }
 
 impl<T: Div<f32, Output = T> + Ord + Clone + Debug + Default + PartialEq> Corners<T> {

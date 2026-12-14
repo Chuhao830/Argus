@@ -76,11 +76,11 @@ fn emit(event: crate::native_runtime::DesktopMonitorEvent) {
     }
 }
 
-/// Handles the pointer, rounded corners and activation of the monitor's window before GPUI.
+/// Handles the pointer, square corners and activation of the monitor's window before GPUI.
 pub(crate) fn install(window: &gpui_kit::gpui::Window) -> super::WindowHandle {
     let hwnd = super::hwnd_of(window);
     APPLIED_ALPHA.store(0, Ordering::Relaxed);
-    super::round_corners(hwnd);
+    super::square_corners(hwnd);
     unsafe {
         let _ = SetWindowSubclass(hwnd, Some(procedure), 0x44_534B, 0);
     }

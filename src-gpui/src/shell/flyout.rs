@@ -45,11 +45,11 @@ unsafe extern "system" fn flyout_procedure(
     unsafe { DefSubclassProc(hwnd, message, w, l) }
 }
 
-/// Applies rounded corners, initial transparent layered state, and the passive
+/// Applies square corners, initial transparent layered state, and the passive
 /// subclass hook to `window`.
 pub(crate) fn install(window: &gpui_kit::gpui::Window) -> super::WindowHandle {
     let hwnd = super::hwnd_of(window);
-    super::round_corners(hwnd);
+    super::square_corners(hwnd);
     set_alpha_raw(hwnd, Some(0));
     unsafe {
         let _ = SetWindowSubclass(hwnd, Some(flyout_procedure), 0x464C59, 0);

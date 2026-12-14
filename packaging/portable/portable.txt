@@ -1,0 +1,5 @@
+Argus 便携直角版（portable mode）
+
+这个文件是便携模式的标记：程序发现自己所在文件夹里有 portable.txt 或 data\ 文件夹时，
+把设置、历史记录、日志和临时文件全部写在本文件夹的 data\ 里，不写系统盘的用户目录。
+删掉它就回到普通模式（数据回到 %APPDATA% 与 %LOCALAPPDATA%）。

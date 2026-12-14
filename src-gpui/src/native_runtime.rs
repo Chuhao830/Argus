@@ -37,8 +37,50 @@ impl Paths {
 /// Test identities may keep their folders below a root of their own, so that a
 /// sandbox without access to the real application-data folders can run them.
 const TEST_DATA_ROOT: &str = "ARGUS_TEST_DATA_ROOT";
+/// Argus fork: the marker file that turns the folder holding the executable
+/// into a portable package. Settings, history, logs and temporary files then
+/// stay in `data\` beside the executable instead of the user profile.
+const PORTABLE_MARKER: &str = "portable.txt";
+/// Argus fork: the folder of a portable package that holds its data.
+const PORTABLE_DATA: &str = "data";
+
+/// Argus fork: the folder of the portable package this build runs from, if any.
+/// `data\` counts as well, so an unpacked package keeps working after the marker
+/// is gone.
+pub(crate) fn portable_root() -> Option<PathBuf> {
+    let folder = std::env::current_exe().ok()?.parent()?.to_path_buf();
+    (folder.join(PORTABLE_MARKER).is_file() || folder.join(PORTABLE_DATA).is_dir())
+        .then_some(folder)
+}
+
+/// Argus fork: keeps temporary files of a portable package inside it, so that
+/// nothing this build writes lands on the system drive. Called before anything
+/// asks for a temporary folder.
+pub(crate) fn install_portable_environment() {
+    let Some(root) = portable_root() else {
+        return;
+    };
+    let temp = root.join(PORTABLE_DATA).join("temp");
+    let _ = std::fs::create_dir_all(&temp);
+    // SAFETY: called once from `run`, before any other thread reads the
+    // environment.
+    unsafe {
+        std::env::set_var("TMP", &temp);
+        std::env::set_var("TEMP", &temp);
+    }
+}
 impl Paths {
     fn directory(&self, base: &str) -> Result<PathBuf> {
+        if !self.id.starts_with("dev.argus.taskmanager.test.")
+            && let Some(root) = portable_root()
+        {
+            let folder = match base {
+                "APPDATA" => "config",
+                "LOCALAPPDATA" => "local",
+                other => other,
+            };
+            return Ok(root.join(PORTABLE_DATA).join(folder));
+        }
         self.directory_in(base, |name| std::env::var_os(name))
     }
     /// `<base>\<identifier>`, or `<ARGUS_TEST_DATA_ROOT>\<base>\<identifier>`

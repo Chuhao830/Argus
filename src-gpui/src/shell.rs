@@ -150,14 +150,17 @@ pub(crate) fn window_title(window: &gpui_kit::gpui::Window) -> String {
     String::from_utf16_lossy(&title[..length.max(0) as usize])
 }
 
-pub(crate) fn round_corners(hwnd: HWND) {
+/// Argus fork: square window corners. Windows 11 rounds the corners of a
+/// window by default; asking DWM not to round keeps the frame square so it
+/// matches the squared interface.
+pub(crate) fn square_corners(hwnd: HWND) {
     unsafe {
-        let round = DWMWCP_ROUND;
+        let square = DWMWCP_DONOTROUND;
         let _ = DwmSetWindowAttribute(
             hwnd,
             DWMWA_WINDOW_CORNER_PREFERENCE,
-            (&raw const round).cast(),
-            size_of_val(&round) as u32,
+            (&raw const square).cast(),
+            size_of_val(&square) as u32,
         );
     }
 }

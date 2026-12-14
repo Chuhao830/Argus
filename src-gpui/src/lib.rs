@@ -137,6 +137,10 @@ pub(crate) fn default_identifier() -> String {
 }
 
 pub fn run() -> anyhow::Result<()> {
+    // Argus fork: this build draws with square corners everywhere, and a
+    // portable package keeps all of its data beside its executable.
+    gpui_kit::gpui::set_square_corners(true);
+    native_runtime::install_portable_environment();
     // Development builds never install the per-account administrator grant.
     argus_service::admin::configure_support(!cfg!(debug_assertions));
     for mode in [
